@@ -1,0 +1,40 @@
+modules:
+  jira:issuePanel:
+    - key: readygate-issue-panel
+      resource: issue-panel-resource
+      resolver: {function: resolver}
+      render: native
+      title: ReadyGate
+  jira:projectPage:
+    - key: readygate-project-page
+      resource: project-page-resource
+      resolver: {function: resolver}
+      render: native
+      title: ReadyGate
+      layout: basic
+  jira:adminPage:
+    - key: readygate-admin-page
+      resource: admin-page-resource
+      resolver: {function: resolver}
+      render: native
+      title: ReadyGate policy
+  jira:workflowValidator:
+    - key: readygate-readiness-validator
+      name: ReadyGate readiness gate
+      function: readiness-validator-fn
+  function:
+    - {key: resolver, handler: resolvers/index.handler}
+    - {key: check-readiness-fn, handler: actions.checkIssueReadiness}
+    - {key: scan-readiness-fn, handler: actions.scanProjectReadiness}
+    - {key: post-comment-fn, handler: actions.postReadinessComment}
+    - {key: agent-gate-fn, handler: actions.agentReadinessGate}
+    - {key: readiness-validator-fn, handler: workflow/validator.run}
+resources:
+  - {key: issue-panel-resource, path: src/frontend/issue-panel.jsx}
+  - {key: project-page-resource, path: src/frontend/project-page.jsx}
+  - {key: admin-page-resource, path: src/frontend/admin-page.jsx}
+permissions:
+  scopes: [read:jira-work, write:jira-work, storage:app]
+app:
+  runtime: {name: nodejs24.x, memoryMB: 256, architecture: arm64}
+  id: ari:cloud:ecosystem::app/d8286846-09e4-4ed7-929d-ce7002969b6b
